@@ -1,0 +1,7 @@
+out/
+logs/
+sources.txt
+*.class
+*.out
+.idea/
+*.iml

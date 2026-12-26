@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -81,9 +83,65 @@ public class ChatClient {
     }
 
     public static void main(String[] args) {
-        String host = args.length > 0 ? args[0] : "localhost";
-        int port = args.length > 1 ? Integer.parseInt(args[1]) : AppConfig.TCP_PORT;
+        String host;
+        int port;
+        if (args.length == 0) {
+            System.out.println("Dang tim server bang UDP broadcast (cong " + AppConfig.UDP_PORT + ") ...");
+            InetSocketAddress found = discoverServer();
+            if (found == null) {
+                System.out.println("Khong tim thay server. Hay chay: java chat.client.ChatClient <dia-chi-server> [cong]");
+                return;
+            }
+            host = found.getAddress().getHostAddress();
+            port = found.getPort();
+            System.out.println("Tim thay server: " + host + ":" + port);
+        } else {
+            host = args[0];
+            port = args.length > 1 ? Integer.parseInt(args[1]) : AppConfig.TCP_PORT;
+        }
         new ChatClient(host, port).start();
+    }
+
+    /** Tim server bang UDP broadcast. Tra ve null neu khong nhan duoc tra loi. */
+    private static InetSocketAddress discoverServer() {
+        DatagramSocket socket = null;
+        try {
+            socket = new DatagramSocket();
+            socket.setBroadcast(true);
+            socket.setSoTimeout(3000);
+            byte[] data = AppConfig.UDP_DISCOVERY_MAGIC.getBytes(AppConfig.CHARSET);
+            InetAddress broadcast = InetAddress.getByName("255.255.255.255");
+            socket.send(new DatagramPacket(data, data.length, broadcast, AppConfig.UDP_PORT));
+            try {
+                socket.send(new DatagramPacket(data, data.length,
+                        InetAddress.getByName("127.0.0.1"), AppConfig.UDP_PORT));
+            } catch (Exception ignored) {
+            }
+
+            byte[] buf = new byte[1024];
+            DatagramPacket recv = new DatagramPacket(buf, buf.length);
+            socket.receive(recv);
+            String msg = new String(recv.getData(), recv.getOffset(), recv.getLength(),
+                    AppConfig.CHARSET).trim();
+            if (msg.startsWith(AppConfig.UDP_DISCOVERY_REPLY)) {
+                String[] parts = msg.split("\\s+");
+                int p = AppConfig.TCP_PORT;
+                if (parts.length > 1) {
+                    try {
+                        p = Integer.parseInt(parts[1]);
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                return new InetSocketAddress(recv.getAddress(), p);
+            }
+        } catch (Exception e) {
+            // bo qua: tra ve null
+        } finally {
+            if (socket != null) {
+                socket.close();
+            }
+        }
+        return null;
     }
 
     public void start() {

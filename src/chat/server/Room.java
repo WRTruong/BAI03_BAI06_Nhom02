@@ -40,17 +40,32 @@ public class Room {
 
     /** TODO [Nghi]: gui mot dong toi moi thanh vien trong phong, an toan voi ConcurrentModificationException. */
     public void broadcast(String line) {
-        // TODO
+         ArrayList<ClientHandler> recipients;
+
+        synchronized (this) {
+            recipients = new ArrayList<>(members.values());
+        }
+
+        for (ClientHandler client : recipients) {
+            client.send(line);
+        }
     }
 
     /** TODO [Nghi]: them tin vao lich su, giu toi da HISTORY_SIZE dong cuoi. */
     public void addHistory(String line) {
-        // TODO
+        if (line == null) {
+            return;
+        }
+
+        while (history.size() >= AppConfig.HISTORY_SIZE) {
+            history.removeFirst();
+        }
+
+        history.addLast(line);
     }
 
     /** TODO [Nghi]: tra ve ban sao lich su de gui cho nguoi moi vao phong. */
     public Deque<String> snapshotHistory() {
-        // TODO
         return new ArrayDeque<>();
     }
 }

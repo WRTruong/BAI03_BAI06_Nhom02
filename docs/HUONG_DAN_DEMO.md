@@ -6,6 +6,20 @@
 - Ghi IP ZeroTier cua 3 may (vi du: S=10.x.x.1, A=10.x.x.2, B=10.x.x.3).
 - Mo cong TCP 7002 va UDP 8002 tren may S neu firewall chan.
 
+## Mo cong (firewall) tren may S
+- Lam tren may chay server (may S), mo PowerShell voi quyen Administrator va chay:
+```powershell
+New-NetFirewallRule -DisplayName "Chat TCP 7002" -Direction Inbound -Protocol TCP -LocalPort 7002 -Action Allow
+New-NetFirewallRule -DisplayName "Chat UDP 8002" -Direction Inbound -Protocol UDP -LocalPort 8002 -Action Allow
+```
+- Hoac qua giao dien:
+  1. Mo Windows Defender Firewall.
+  2. Chon Advanced settings.
+  3. Chon Inbound Rules -> New Rule.
+  4. Chon Port -> TCP -> 7002 -> Allow -> Next -> dat ten.
+  5. Lap lai cho UDP 8002.
+- Kiem tra tu may client: `Test-NetConnection <IP_ZT_SERVER> -Port 7002`. Neu `TcpTestSucceeded : True` la thanh cong.
+
 ## Buoc 0 - Kiem tra mang
 - Tren may S: `ipconfig` (Windows) hoac `ifconfig` (Linux). Ghi IP ZeroTier.
 - Tren may A va B: `ipconfig`/`ifconfig`.

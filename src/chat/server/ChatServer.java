@@ -48,6 +48,8 @@ public class ChatServer {
             logger.log("timeout khi cho ket noi");
         } catch (IOException e) {
             logger.log("loi server: " + e.getMessage());
+        } finally {
+            logger.close();
         }
     }
 }

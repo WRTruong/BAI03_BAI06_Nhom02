@@ -35,6 +35,9 @@ public final class AppConfig {
     /** Goi UDP broadcast de tim server. */
     public static final String UDP_DISCOVERY_MAGIC = "WHERE_IS_CHAT_G" + GROUP_CODE;
 
+    /** Goi tra loi cua server: HERE_IS_CHAT_G<ma nhom> <cong TCP>. */
+    public static final String UDP_DISCOVERY_REPLY = "HERE_IS_CHAT_G" + GROUP_CODE;
+
     /**
      * SAFE_MODE = true (mac dinh): bat dong bo, khong cho phep sai.
      * Chay voi false: java -Dsafe.mode=false ...

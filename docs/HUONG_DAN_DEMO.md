@@ -3,21 +3,50 @@
 ## Chuan bi
 - May S: chay server.
 - May A, may B: chay client.
-- Ghi IP ZeroTier cua 3 may.
+- Ghi IP ZeroTier cua 3 may (vi du: S=10.x.x.1, A=10.x.x.2, B=10.x.x.3).
+- Mo cong TCP 7002 va UDP 8002 tren may S neu firewall chan.
 
-## Lenh chay
+## Buoc 0 - Kiem tra mang
+- Tren may S: `ipconfig` (Windows) hoac `ifconfig` (Linux). Ghi IP ZeroTier.
+- Tren may A va B: `ipconfig`/`ifconfig`.
+- Tren may A va B: `ping <IP_ZT_S>` va `tracert <IP_ZT_S>` (Windows) hoac `traceroute`.
+- Ket qua can chi ra: IP may S va it nhat 2 may client thuoc mang khac nhau; ping/tracert thanh cong qua VPN/Internet.
+
+## Buoc 1 - Chay server va client, vao cung phong
 - May S: `java -cp out chat.server.ChatServer`
-- May A/B: `java -cp out chat.client.ChatClient <IP_ZT_S> 7002`
+- Ket qua: in `[G02] ChatServer`, TCP port 7002, UDP port 8002, SAFE_MODE=true.
+- May A: `java -cp out chat.client.ChatClient <IP_ZT_S> 7002`
+- May B: `java -cp out chat.client.ChatClient <IP_ZT_S> 7002`
+- Tren A: `/nick mayA`
+- Tren B: `/nick mayB`
+- Tren A va B: `/join lop`
+- Ket qua: tin nhan tieng Viet hien thi dung tren moi may; server in log ket noi.
 
-## Cac buoc demo
-1. Ping/tracert tu A, B toi S.
-2. /nick, /join lop tren A va B.
-3. Mot may /join sang phong khac, /rooms.
-4. /whois <ten may khac>.
-5. Ca hai may /auto 20 trong phong lop.
-6. Ngat ket noi dot ngot mot may, quan sat server xoa khoi phong.
-7. (Tuy chon) SAFE_MODE=false: /auto + /join,/leave lien tuc.
+## Buoc 2 - /join sang phong khac va /rooms
+- Tren A: `/join phong2`
+- Tren A: `/rooms`
+- Ket qua: phong `lop` giam thanh vien; neu phong trong thi bi xoa; danh sach phong cap nhat dung.
 
-## Kiem tra
-- Log server: TCP 7002, UDP 8002.
-- Mo cong TCP 7002, UDP 8002 neu firewall chan.
+## Buoc 3 - /whois
+- Tren A: `/whois mayB`
+- Ket qua: hien IP (thuoc mang khac may S hoac IP VPN), ten may, cong; du lieu lay tu Socket/InetAddress.
+
+## Buoc 4 - /auto 20
+- Dam bao A va B deu o phong `lop`.
+- Tren A: `/auto 20`
+- Tren B: `/auto 20`
+- Ket qua: moi may bao nhan du so tin, dung thu tu tung nguoi; log server co ten tuyen (ClientHandler-1/2/3).
+
+## Buoc 5 - Mat ket noi dot ngot
+- Tat mang/VPN hoac dong cua so client tren A.
+- Ket qua: server phat hien, xoa may A khoi phong, thong bao cho phong; server khong dung.
+
+## Buoc 6 - SAFE_MODE = false
+- May S chay: `java -Dsafe.mode=false -cp out chat.server.ChatServer`
+- Cac may chay `/auto 20` trong phong `lop`.
+- Mot may lien tuc `/join lop` va `/leave`.
+- Ket qua: co the xuat hien ConcurrentModificationException hoac thieu tin nhan.
+
+## Ghi chu
+- Neu client khong ket noi duoc: kiem tra IP ZeroTier, firewall, cong 7002/8002.
+- Co the dung UDP discovery: `java -cp out chat.client.ChatClient` (chi hieu qua cung mang).

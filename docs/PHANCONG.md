@@ -64,5 +64,5 @@ Tổng: 100%.
 
 - [ ] Trưởng: hoàn thiện `ClientHandler` và kiểm tra kết nối ZeroTier giữa các máy.
 - [ ] Nghi: hoàn thiện `Room`, `RoomManager`.
-- [ ] Hòa: hoàn thiện `ChatClient` (giao diện console, `/auto`).
+- [x] Hòa: hoàn thiện `ChatClient` (giao diện console, `/auto`).
 - [ ] Phượng: hoàn thiện `ChatLogger`, chuẩn bị mẫu báo cáo 1.1 và 1.2.
